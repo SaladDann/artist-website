@@ -1,0 +1,36 @@
+# Dependencias y compilación
+node_modules/
+dist/
+.astro/
+
+# Carpeta temporal de ingesta local
+inbox/*
+!inbox/.gitkeep
+
+# Variables de entorno, claves privadas y credenciales de servicio
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+credentials.json
+
+# Multimedia pesado local (el audio y portadas de producción viven en Google Drive / S3)
+public/audio/*
+!public/audio/.gitkeep
+public/assets/covers/*
+!public/assets/covers/.gitkeep
+public/assets/artist/*
+!public/assets/artist/.gitkeep
+
+# Reportes de pruebas y caché
+test-results/
+playwright-report/
+coverage/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

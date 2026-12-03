@@ -1,0 +1,118 @@
+---
+import '../styles/tokens.css';
+import Header from '../components/ui/Header.astro';
+import type { ArtistConfig, LayoutConfig } from '../security/schemas';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  artist: ArtistConfig;
+  layout: LayoutConfig;
+}
+
+const {
+  title,
+  description = '',
+  ogImage,
+  artist,
+  layout
+} = Astro.props;
+
+const metaDescription = description || artist.shortBio;
+const metaImage = ogImage || artist.visualIdentity.heroPhoto;
+const currentPath = Astro.url.pathname;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+
+    <!-- OpenGraph para compartir lanzamientos en redes -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:image" content={metaImage} />
+    <meta property="og:type" content="website" />
+
+    <!-- Script inline síncrono para aplicar el tema antes del primer renderizado y evitar parpadeos -->
+    <script is:inline define:vars={{ defaultTheme: layout.themeDefault }}>
+      (function () {
+        try {
+          var saved = localStorage.getItem('artist-theme-pref') || defaultTheme;
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Inyección de tokens de identidad visual del artista -->
+    <style
+      define:vars={{
+        artistAccentLight: artist.visualIdentity.accentColorLight,
+        artistAccentDark: artist.visualIdentity.accentColorDark
+      }}
+    >
+      :root {
+        --accent-brand: var(--artistAccentLight);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --accent-brand: var(--artistAccentDark);
+        }
+      }
+      :root[data-theme="dark"] {
+        --accent-brand: var(--artistAccentDark);
+      }
+    </style>
+  </head>
+  <body>
+    <Header artist={artist} currentPath={currentPath} />
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer container">
+      {layout.showFooterWave && (
+        <div class="footer-wave">
+          <img
+            src={artist.visualIdentity.footerWaveSvg}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <p class="footer-copy">
+        © {new Date().getFullYear()} {artist.artistName}
+      </p>
+    </footer>
+
+    <style>
+      .site-footer {
+        margin-top: 4.5rem;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+        text-align: center;
+      }
+
+      .footer-wave img {
+        width: 100%;
+        height: 44px;
+        object-fit: cover;
+        margin-bottom: 1.25rem;
+      }
+
+      .footer-copy {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+    </style>
+  </body>
+</html>

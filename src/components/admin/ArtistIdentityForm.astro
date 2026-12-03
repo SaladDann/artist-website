@@ -1,0 +1,286 @@
+---
+import type { ArtistConfig } from "../../security/schemas";
+
+interface Props {
+    artist: ArtistConfig;
+}
+
+const { artist } = Astro.props;
+---
+
+<section
+    id="panel-identity"
+    class="studio-panel"
+    role="tabpanel"
+    aria-labelledby="tab-identity"
+    hidden
+>
+    <header class="panel-header">
+        <div>
+            <h2>Identidad</h2>
+            <p>Retrato, biografía y colores de acento.</p>
+        </div>
+    </header>
+
+    <form id="artistIdentityForm" class="identity-card">
+        <div class="identity-grid">
+            <div class="portrait-box">
+                <img
+                    id="artistPhotoPreview"
+                    src={artist.visualIdentity.heroPhoto}
+                    alt={artist.visualIdentity.heroPhotoAlt}
+                />
+                <label class="upload-btn-label">
+                    <span>Cambiar retrato</span>
+                    <input
+                        type="file"
+                        id="artistPhotoInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    />
+                </label>
+                <input
+                    type="hidden"
+                    id="artistHeroPhotoUrl"
+                    value={artist.visualIdentity.heroPhoto}
+                />
+            </div>
+
+            <div class="identity-fields">
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Nombre artístico</span>
+                        <input
+                            type="text"
+                            id="artName"
+                            required
+                            value={artist.artistName}
+                        />
+                    </label>
+                    <label class="field">
+                        <span>Tagline</span>
+                        <input
+                            type="text"
+                            id="artTagline"
+                            required
+                            value={artist.tagline}
+                        />
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Bio corta</span>
+                    <textarea
+                        id="artShortBio"
+                        rows="2"
+                        required
+                    >{artist.shortBio}</textarea>
+                </label>
+
+                <label class="field">
+                    <span>
+                        Bio completa (párrafos separados por línea en blanco)
+                    </span>
+                    <textarea
+                        id="artFullBio"
+                        rows="5"
+                        required
+                    >{artist.fullBiography.join('\n\n')}</textarea>
+                </label>
+
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Acento claro</span>
+                        <input
+                            type="color"
+                            id="artColorLight"
+                            value={artist.visualIdentity.accentColorLight}
+                        />
+                    </label>
+                    <label class="field">
+                        <span>Acento oscuro</span>
+                        <input
+                            type="color"
+                            id="artColorDark"
+                            value={artist.visualIdentity.accentColorDark}
+                        />
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <script
+        id="artistBaseJson"
+        type="application/json"
+        set:html={JSON.stringify(artist)}
+    ></script>
+</section>
+
+<script>
+    const baseArtist = JSON.parse(
+        document.getElementById("artistBaseJson")?.textContent || "{}",
+    );
+    const photoInput = document.getElementById(
+        "artistPhotoInput",
+    ) as HTMLInputElement;
+    const photoUrlInput = document.getElementById(
+        "artistHeroPhotoUrl",
+    ) as HTMLInputElement;
+    const photoPreview = document.getElementById(
+        "artistPhotoPreview",
+    ) as HTMLImageElement;
+
+    const notify = (msg: string, type: "success" | "error" = "success") => {
+        const fn = (
+            window as unknown as {
+                showStudioToast?: (m: string, t: string) => void;
+            }
+        ).showStudioToast;
+        if (fn) fn(msg, type);
+    };
+
+    photoInput?.addEventListener("change", async () => {
+        const file = photoInput.files?.[0];
+        if (!file) return;
+
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("targetType", "artist");
+        fd.append("slug", "artist-portrait");
+
+        try {
+            const res = await fetch("/api/admin/upload", {
+                method: "POST",
+                body: fd,
+            });
+            const data = await res.json();
+            if (!res.ok)
+                throw new Error(data.error || "Error subiendo retrato");
+
+            photoUrlInput.value = data.publicUrl;
+            photoPreview.src = data.publicUrl;
+            notify(`Retrato actualizado (${data.provider})`, "success");
+        } catch (err) {
+            notify((err as Error).message, "error");
+        }
+    });
+
+    document
+        .getElementById("artistIdentityForm")
+        ?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const updated = {
+                ...baseArtist,
+                artistName: (
+                    document.getElementById("artName") as HTMLInputElement
+                ).value.trim(),
+                tagline: (
+                    document.getElementById("artTagline") as HTMLInputElement
+                ).value.trim(),
+                shortBio: (
+                    document.getElementById(
+                        "artShortBio",
+                    ) as HTMLTextAreaElement
+                ).value.trim(),
+                fullBiography: (
+                    document.getElementById("artFullBio") as HTMLTextAreaElement
+                ).value
+                    .split(/\n\s*\n/)
+                    .map((p) => p.trim())
+                    .filter(Boolean),
+                visualIdentity: {
+                    ...baseArtist.visualIdentity,
+                    heroPhoto: photoUrlInput.value.trim(),
+                    accentColorLight: (
+                        document.getElementById(
+                            "artColorLight",
+                        ) as HTMLInputElement
+                    ).value,
+                    accentColorDark: (
+                        document.getElementById(
+                            "artColorDark",
+                        ) as HTMLInputElement
+                    ).value,
+                },
+            };
+
+            try {
+                const res = await fetch("/api/admin/save-config", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        entity: "artist",
+                        payload: updated,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok)
+                    throw new Error(data.error || "Error guardando perfil");
+                notify(data.message, "success");
+            } catch (err) {
+                notify((err as Error).message, "error");
+            }
+        });
+</script>
+
+<style>
+    .identity-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+
+    .identity-grid {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 1.75rem;
+    }
+
+    .portrait-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .portrait-box img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+
+    .upload-btn-label {
+        display: block;
+        text-align: center;
+        padding: 0.6rem;
+        border: 1px dashed var(--border-color);
+        border-radius: 6px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        cursor: pointer;
+    }
+
+    .upload-btn-label:hover {
+        border-color: var(--accent-brand);
+    }
+
+    .identity-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    @media (max-width: 860px) {
+        .identity-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

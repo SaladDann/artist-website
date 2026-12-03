@@ -1,0 +1,212 @@
+---
+import type { ReleaseItem } from '../../security/schemas';
+
+interface Props {
+  releases: ReleaseItem[];
+  columns?: 2 | 3 | 4;
+}
+
+const { releases, columns = 3 } = Astro.props;
+const categories = ['ALL', 'ALBUM', 'SINGLE', 'EP', 'SESSIONS'] as const;
+---
+
+<section id="discography" class="discography-section container" aria-labelledby="disco-heading">
+  <h2 id="disco-heading" class="section-tit">DISCOGRAPHY</h2>
+
+  <div class="filter-tabs" role="tablist" aria-label="Filtrar discografía por formato">
+    {categories.map((cat, index) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={index === 0 ? 'true' : 'false'}
+        class:list={['filter-tab', { active: index === 0 }]}
+        data-filter={cat}
+      >
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <div
+    id="catalog"
+    class="disco-grid"
+    style={`--grid-cols: ${columns};`}
+  >
+    {releases.map((item) => (
+      <article class="disco-card" data-category={item.category}>
+        <a href={`/discography/${item.slug}`} class="card-link">
+          <div class="jacket-wrap">
+            <img
+              src={item.cover}
+              alt={`Portada de ${item.title}`}
+              width="400"
+              height="400"
+              loading="lazy"
+            />
+            {item.status === 'UPCOMING' && (
+              <span class="status-badge">UPCOMING</span>
+            )}
+          </div>
+          <h3 class="card-title">{item.title}</h3>
+          <p class="card-release">{item.releaseDate}</p>
+        </a>
+      </article>
+    ))}
+  </div>
+
+  <p id="emptyFilterMsg" class="empty-msg" hidden>
+    No hay lanzamientos registrados en esta categoría todavía.
+  </p>
+</section>
+
+<style>
+  .discography-section {
+    padding-top: 4rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .filter-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 3.25rem;
+  }
+
+  .filter-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid var(--border-color);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 0.55rem 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .filter-tab:hover {
+    color: var(--text-primary);
+    border-bottom-color: var(--text-primary);
+  }
+
+  .filter-tab.active {
+    background-color: var(--tab-active-bg);
+    color: var(--tab-active-text);
+    border-bottom-color: var(--tab-active-bg);
+  }
+
+  .disco-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr));
+    gap: 2.75rem 2.25rem;
+  }
+
+  .card-link {
+    display: block;
+  }
+
+  .card-link:hover {
+    opacity: 1;
+  }
+
+  .jacket-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    margin-bottom: 0.95rem;
+  }
+
+  .jacket-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .card-link:hover .jacket-wrap img {
+    transform: scale(1.03);
+  }
+
+  .status-badge {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    background-color: rgba(13, 16, 21, 0.82);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.55rem;
+    border-radius: 3px;
+  }
+
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 0.3rem;
+  }
+
+  .card-release {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .empty-msg {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding: 2rem 0;
+  }
+
+  @media (max-width: 860px) {
+    .disco-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .disco-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.filter-tab');
+  const cards = document.querySelectorAll<HTMLElement>('.disco-card');
+  const emptyMsg = document.getElementById('emptyFilterMsg');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const selected = tab.dataset.filter || 'ALL';
+
+      tabs.forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const match = selected === 'ALL' || card.dataset.category === selected;
+        card.style.display = match ? 'block' : 'none';
+        if (match) visibleCount++;
+      });
+
+      if (emptyMsg) {
+        emptyMsg.hidden = visibleCount > 0;
+      }
+    });
+  });
+</script>

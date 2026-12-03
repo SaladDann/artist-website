@@ -1,0 +1,116 @@
+/* ==========================================================================
+   SISTEMA DE DISEÑO EDITORIAL — ARTIST WEBSITE (LIGHT / DARK AUTO-SISTEMA)
+   ========================================================================== */
+:root {
+    --bg-primary: #FAFAFA;
+    --bg-secondary: #FFFFFF;
+    --bg-subtle: #F1F3F5;
+    --text-primary: #1E232B;
+    --text-secondary: #566070;
+    --text-muted: #8892A2;
+    --border-color: #E2E6EC;
+    --tab-active-bg: #5C6B7E;
+    --tab-active-text: #FFFFFF;
+    --accent-brand: #3DA372;
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --container-max: 1060px;
+}
+
+/* Detección automática del modo oscuro del sistema operativo */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg-primary: #0D1015;
+        --bg-secondary: #151A22;
+        --bg-subtle: #1D2430;
+        --text-primary: #EAEFF5;
+        --text-secondary: #9BA6B8;
+        --text-muted: #647084;
+        --border-color: #252D3A;
+        --tab-active-bg: var(--accent-brand);
+        --tab-active-text: #0D1015;
+        --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+}
+
+/* Forzado manual cuando el usuario pulsa el selector de tema */
+:root[data-theme="dark"] {
+    --bg-primary: #0D1015;
+    --bg-secondary: #151A22;
+    --bg-subtle: #1D2430;
+    --text-primary: #EAEFF5;
+    --text-secondary: #9BA6B8;
+    --text-muted: #647084;
+    --border-color: #252D3A;
+    --tab-active-bg: var(--accent-brand);
+    --tab-active-text: #0D1015;
+    --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+main {
+    flex: 1;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+a:hover {
+    opacity: 0.78;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.section-tit {
+    text-align: center;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+}
+
+/* Accesibilidad: foco visible claro al navegar con teclado */
+:focus-visible {
+    outline: 2px solid var(--accent-brand);
+    outline-offset: 3px;
+}

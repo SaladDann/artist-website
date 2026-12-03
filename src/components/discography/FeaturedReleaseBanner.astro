@@ -1,0 +1,224 @@
+---
+import { Icon } from "astro-icon/components";
+import type { ReleaseItem } from "../../security/schemas";
+
+interface Props {
+    release: ReleaseItem;
+}
+
+const { release } = Astro.props;
+---
+
+<section
+    id="featured"
+    class="featured-section container"
+    aria-labelledby="featured-heading"
+>
+    <a href={`/discography/${release.slug}`} class="featured-jacket">
+        <img
+            src={release.cover}
+            alt={`Portada de ${release.title}`}
+            width="200"
+            height="200"
+            loading="eager"
+        />
+    </a>
+
+    <div class="featured-details">
+        <span class="featured-eyebrow">
+            {release.status === "UPCOMING" ? "Próximo" : "Último"} ·{" "}
+            {release.era}
+        </span>
+        <h2 id="featured-heading" class="featured-title">
+            <a href={`/discography/${release.slug}`}>{release.title}</a>
+        </h2>
+
+        <dl class="featured-meta">
+            <div>
+                <dt>Fecha</dt>
+                <dd>{release.releaseDate}</dd>
+            </div>
+            <div>
+                <dt>Formato</dt>
+                <dd>
+                    {release.category} · {release.tracks.length} pistas
+                </dd>
+            </div>
+            <div>
+                <dt>Estado</dt>
+                <dd>
+                    {release.status === "UPCOMING"
+                        ? "Próximamente"
+                        : "Disponible"}
+                </dd>
+            </div>
+        </dl>
+
+        <div class="featured-actions">
+            <a href={`/discography/${release.slug}`} class="btn-detail">
+                Ver ficha
+                <Icon name="ph:arrow-right" class="btn-icon" />
+            </a>
+            {release.externalLinks[0] && (
+                <a
+                    href={release.externalLinks[0].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-external"
+                >
+                    Escuchar
+                    <Icon name="ph:arrow-up-right" class="btn-icon" />
+                </a>
+            )}
+        </div>
+    </div>
+</section>
+
+<style>
+    .featured-section {
+        padding-top: 2.75rem;
+        padding-bottom: 2.75rem;
+        border-bottom: 1px solid var(--border-color);
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap: 2.5rem;
+        align-items: center;
+    }
+
+    .featured-jacket {
+        display: block;
+        width: 190px;
+        height: 190px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+    }
+
+    .featured-jacket img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .featured-jacket:hover img {
+        transform: scale(1.03);
+    }
+
+    .featured-eyebrow {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .featured-title {
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 1rem;
+    }
+
+    .featured-title a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .featured-title a:hover {
+        color: var(--accent-brand);
+    }
+
+    .featured-meta {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin: 0 0 1.5rem;
+    }
+
+    .featured-meta div {
+        display: flex;
+        gap: 0.6rem;
+        align-items: baseline;
+    }
+
+    .featured-meta dt {
+        font-weight: 700;
+        color: var(--text-primary);
+        min-width: 72px;
+    }
+
+    .featured-meta dd {
+        margin: 0;
+    }
+
+    .featured-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .btn-detail,
+    .btn-external {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 0.6rem 1.2rem;
+        border-radius: 4px;
+        text-decoration: none;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .btn-detail {
+        background-color: var(--accent-brand);
+        color: #ffffff;
+        border: 1px solid transparent;
+    }
+
+    .btn-detail:hover {
+        filter: brightness(1.08);
+    }
+
+    .btn-external {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .btn-external:hover {
+        border-color: var(--accent-brand);
+        color: var(--accent-brand);
+    }
+
+    .btn-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    @media (max-width: 640px) {
+        .featured-section {
+            grid-template-columns: 1fr;
+            gap: 1.75rem;
+        }
+        .featured-jacket {
+            width: 100%;
+            max-width: 240px;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+    }
+</style>

@@ -1,0 +1,36 @@
+{
+    "name": "artist-website",
+    "version": "1.0.0",
+    "description": "Plataforma web parametrizable y segura orientada a datos para artistas independientes (Demo: Yomán).",
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "studio": "cross-env STUDIO_MODE=true astro dev",
+        "build": "tsx scripts/prepare-pages-build.ts",
+        "preview": "astro preview",
+        "ingest": "tsx scripts/ingest-release.ts",
+        "validate:content": "tsx scripts/validate-content.ts",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:e2e": "playwright test"
+    },
+    "dependencies": {
+        "@aws-sdk/client-s3": "^3.1178.0",
+        "astro": "^5.7.0",
+        "astro-icon": "^1.2.0",
+        "dotenv": "^18.0.10",
+        "file-type": "^20.4.0",
+        "music-metadata": "^11.2.0",
+        "sharp": "^0.34.1",
+        "zod": "^3.24.2"
+    },
+    "devDependencies": {
+        "@iconify-json/ph": "^1.2.2",
+        "@playwright/test": "^1.51.0",
+        "@types/node": "^22.14.0",
+        "cross-env": "^7.0.3",
+        "tsx": "^4.19.3",
+        "typescript": "^5.8.2",
+        "vitest": "^3.1.1"
+    }
+}

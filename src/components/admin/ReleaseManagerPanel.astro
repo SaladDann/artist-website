@@ -1,0 +1,1176 @@
+---
+import type { ReleaseItem } from "../../security/schemas";
+
+interface Props {
+    releases: ReleaseItem[];
+}
+
+const { releases } = Astro.props;
+---
+
+<section
+    id="panel-releases"
+    class="studio-panel"
+    role="tabpanel"
+    aria-labelledby="tab-releases"
+>
+    <header class="panel-header">
+        <div>
+            <h2>Gestión de Discografía</h2>
+            <p>
+                Crea, edita o elimina singles, EPs, álbumes y próximos
+                lanzamientos.
+            </p>
+        </div>
+        <button type="button" id="btnNewReleaseMode" class="btn-secondary">
+            + Nuevo Lanzamiento
+        </button>
+    </header>
+
+    <div class="release-split-grid">
+        <!-- LISTA LATERAL -->
+        <div class="catalog-list-card">
+            <h3>Catálogo Actual ({releases.length})</h3>
+            <ul class="release-items-list">
+                {releases.map((rel) => (
+                    <li
+                        class="release-row"
+                        data-release-json={JSON.stringify(rel)}
+                    >
+                        <img
+                            src={rel.cover}
+                            alt={rel.title}
+                            class="row-thumb"
+                        />
+                        <div class="row-info">
+                            <div class="row-top">
+                                <strong>{rel.title}</strong>
+                                <span
+                                    class={`status-pill is-${rel.status.toLowerCase()}`}
+                                >
+                                    {rel.status}
+                                </span>
+                            </div>
+                            <span class="row-meta">
+                                {rel.category} · {rel.era} · {rel.tracks.length}{" "}
+                                pista(s)
+                            </span>
+                        </div>
+                        <div class="row-actions">
+                            <button
+                                type="button"
+                                class="btn-icon btn-edit-release"
+                            >
+                                Editar
+                            </button>
+                            <button
+                                type="button"
+                                class="btn-icon is-danger btn-delete-release"
+                                data-slug={rel.slug}
+                                data-title={rel.title}
+                            >
+                                Eliminar
+                            </button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+
+        <!-- FORMULARIO DE EDICIÓN / CREACIÓN -->
+        <form id="releaseEditorForm" class="editor-card">
+            <div class="editor-header">
+                <h3 id="editorModeTitle">Nuevo Lanzamiento</h3>
+                <span id="editingSlugBadge" class="slug-badge" hidden></span>
+            </div>
+
+            <fieldset class="form-section">
+                <legend>1. Información General</legend>
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Título *</span>
+                        <input
+                            type="text"
+                            id="relTitle"
+                            required
+                            placeholder="Ej. La Playa"
+                        />
+                    </label>
+                    <label class="field">
+                        <span>Slug URL *</span>
+                        <input
+                            type="text"
+                            id="relSlug"
+                            required
+                            placeholder="la-playa"
+                        />
+                    </label>
+                </div>
+
+                <div class="grid-3">
+                    <label class="field">
+                        <span>Categoría *</span>
+                        <select id="relCategory">
+                            <option value="SINGLE">SINGLE</option>
+                            <option value="EP">EP</option>
+                            <option value="ALBUM">ALBUM</option>
+                            <option value="SESSIONS">SESSIONS</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        <span>Estado *</span>
+                        <select id="relStatus">
+                            <option value="RELEASED">RELEASED</option>
+                            <option value="UPCOMING">UPCOMING</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        <span>Fecha *</span>
+                        <input
+                            type="text"
+                            id="relDate"
+                            required
+                            value="2026.12.03 release"
+                        />
+                    </label>
+                </div>
+
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Era / Año *</span>
+                        <input type="text" id="relEra" required value="2026" />
+                    </label>
+                    <label class="field">
+                        <span>Enlace externo</span>
+                        <input
+                            type="url"
+                            id="relExternalUrl"
+                            placeholder="https://open.spotify.com/..."
+                        />
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Descripción</span>
+                    <textarea
+                        id="relDescription"
+                        rows="2"
+                        placeholder="Historia o créditos..."
+                    ></textarea>
+                </label>
+            </fieldset>
+
+            <fieldset class="form-section">
+                <legend>2. Portada y Audios</legend>
+
+                <div class="source-row" role="radiogroup" aria-label="Origen">
+                    <label class="radio-option">
+                        <input
+                            type="radio"
+                            name="mediaSource"
+                            value="pc"
+                            checked
+                        />
+                        <span>Desde PC</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="mediaSource" value="drive" />
+                        <span>Desde Google Drive</span>
+                    </label>
+                </div>
+
+                <!-- MODO PC -->
+                <div id="sourcePcBlock" class="source-panel">
+                    <label class="checkbox-option">
+                        <input type="checkbox" id="chkUploadToDrive" checked />
+                        <span>Subir carpeta a Google Drive</span>
+                    </label>
+
+                    <div class="media-upload-grid">
+                        <div class="upload-box">
+                            <label for="coverFileInput" class="upload-label">
+                                <strong>Portada *</strong>
+                                <span class="upload-hint">JPG, PNG o WebP</span>
+                            </label>
+                            <input
+                                type="file"
+                                id="coverFileInput"
+                                accept="image/jpeg,image/png,image/webp"
+                            />
+                            <span id="coverUploadStatus" class="file-status">
+                                Sin archivo
+                            </span>
+                        </div>
+
+                        <div class="upload-box">
+                            <label for="audioFileInput" class="upload-label">
+                                <strong>Audios (1 o más)</strong>
+                                <span class="upload-hint">
+                                    WAV, MP3, FLAC, OGG
+                                </span>
+                            </label>
+                            <input
+                                type="file"
+                                id="audioFileInput"
+                                multiple
+                                accept="audio/wav,audio/x-wav,audio/mpeg,audio/mp3,audio/flac,audio/ogg"
+                            />
+                            <span id="audioUploadStatus" class="file-status">
+                                Opcional si es UPCOMING
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODO DRIVE -->
+                <div id="sourceDriveBlock" class="source-panel" hidden>
+                    <label class="field">
+                        <span>Carpeta en Drive</span>
+                        <select id="driveFolderSelect">
+                            <option value="">Cargando carpetas...</option>
+                        </select>
+                    </label>
+                    <span id="driveImportStatus" class="file-status">
+                        Selecciona una carpeta para importar sus datos
+                    </span>
+                </div>
+
+                <div class="grid-2">
+                    <label class="field">
+                        <span>URL Portada *</span>
+                        <input
+                            type="text"
+                            id="relCoverUrl"
+                            required
+                            placeholder="/assets/covers/..."
+                        />
+                    </label>
+                    <label class="field">
+                        <span>URL Audio Principal</span>
+                        <input
+                            type="text"
+                            id="relAudioUrl"
+                            placeholder="/audio/..."
+                        />
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+                <legend>3. Lista de Pistas (una por línea)</legend>
+                <textarea
+                    id="relTracksRaw"
+                    rows="4"
+                    required
+                    placeholder="La Playa"
+                >La Playa</textarea>
+                <span id="trackDurationsSummary" class="file-status">
+                    La duración se lee directamente del archivo de audio.
+                </span>
+            </fieldset>
+
+            <div class="form-actions">
+                <label class="checkbox-option">
+                    <input type="checkbox" id="chkBackupJsonToDrive" checked />
+                    <span>Respaldar JSON en Drive (_metadata)</span>
+                </label>
+
+                <button type="submit" id="btnSaveRelease" class="btn-primary">
+                    Guardar Lanzamiento
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    interface RemoteMediaItem {
+        storageKey: string;
+        name: string;
+        category: "artist" | "cover" | "audio";
+        mimeType: string;
+        sizeBytes: number;
+        publicUrl: string;
+    }
+
+    interface RemoteReleaseFolder {
+        folderId: string;
+        folderName: string;
+        cover?: RemoteMediaItem;
+        audios: RemoteMediaItem[];
+    }
+
+    const form = document.getElementById(
+        "releaseEditorForm",
+    ) as HTMLFormElement;
+    const titleInput = document.getElementById("relTitle") as HTMLInputElement;
+    const slugInput = document.getElementById("relSlug") as HTMLInputElement;
+    const categoryInput = document.getElementById(
+        "relCategory",
+    ) as HTMLSelectElement;
+    const statusInput = document.getElementById(
+        "relStatus",
+    ) as HTMLSelectElement;
+    const dateInput = document.getElementById("relDate") as HTMLInputElement;
+    const eraInput = document.getElementById("relEra") as HTMLInputElement;
+    const descInput = document.getElementById(
+        "relDescription",
+    ) as HTMLTextAreaElement;
+    const externalUrlInput = document.getElementById(
+        "relExternalUrl",
+    ) as HTMLInputElement;
+    const coverUrlInput = document.getElementById(
+        "relCoverUrl",
+    ) as HTMLInputElement;
+    const audioUrlInput = document.getElementById(
+        "relAudioUrl",
+    ) as HTMLInputElement;
+    const tracksRawInput = document.getElementById(
+        "relTracksRaw",
+    ) as HTMLTextAreaElement;
+    const trackDurationsSummary = document.getElementById(
+        "trackDurationsSummary",
+    )!;
+
+    const chkUploadToDrive = document.getElementById(
+        "chkUploadToDrive",
+    ) as HTMLInputElement;
+    const chkBackupJsonToDrive = document.getElementById(
+        "chkBackupJsonToDrive",
+    ) as HTMLInputElement;
+    const coverFileInput = document.getElementById(
+        "coverFileInput",
+    ) as HTMLInputElement;
+    const audioFileInput = document.getElementById(
+        "audioFileInput",
+    ) as HTMLInputElement;
+    const coverStatus = document.getElementById("coverUploadStatus")!;
+    const audioStatus = document.getElementById("audioUploadStatus")!;
+    const driveImportStatus = document.getElementById("driveImportStatus")!;
+    const driveFolderSelect = document.getElementById(
+        "driveFolderSelect",
+    ) as HTMLSelectElement;
+
+    const sourcePcBlock = document.getElementById("sourcePcBlock")!;
+    const sourceDriveBlock = document.getElementById("sourceDriveBlock")!;
+    const editorTitle = document.getElementById("editorModeTitle")!;
+    const editingSlugBadge = document.getElementById("editingSlugBadge")!;
+
+    let driveFolders: RemoteReleaseFolder[] = [];
+    let trackAudioMap: Record<number, string> = {};
+    let trackDurationMap: Record<number, string> = {};
+
+    function notify(
+        msg: string,
+        type: "success" | "error" | "info" = "success",
+    ): void {
+        const fn = (
+            window as unknown as {
+                showStudioToast?: (m: string, t: string) => void;
+            }
+        ).showStudioToast;
+        if (fn) fn(msg, type);
+    }
+
+    function slugify(raw: string): string {
+        return raw
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+    }
+
+    function parseFolderYearAndTitle(folderName: string): {
+        year: string;
+        cleanTitle: string;
+    } {
+        const trimmed = folderName.trim();
+        const match = trimmed.match(/^((?:19|20)\d{2})[\s._-]+(.+)$/);
+        if (match && match[1] && match[2]) {
+            return { year: match[1], cleanTitle: match[2].trim() };
+        }
+        return {
+            year: new Date().getFullYear().toString(),
+            cleanTitle: trimmed,
+        };
+    }
+
+    function cleanTrackTitle(fileName: string): string {
+        return fileName
+            .replace(/\.[^.]+$/, "")
+            .replace(/^audio-[a-z0-9-]+-\d+-?/i, "")
+            .replace(/^\d+[\s._-]+/, "")
+            .replace(/[-_]+/g, " ")
+            .trim();
+    }
+
+    function formatDurationMmSs(seconds: number): string {
+        if (!Number.isFinite(seconds) || seconds <= 0) return "00:00";
+        const total = Math.round(seconds);
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function probeDurationFromSrc(srcUrl: string): Promise<string> {
+        return new Promise((resolve) => {
+            const audio = document.createElement("audio");
+            audio.preload = "metadata";
+
+            let done = false;
+            const finish = (secs: number) => {
+                if (done) return;
+                done = true;
+                audio.removeAttribute("src");
+                audio.load();
+                resolve(formatDurationMmSs(secs));
+            };
+
+            const timeout = window.setTimeout(() => finish(0), 12000);
+
+            audio.addEventListener("loadedmetadata", () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    window.clearTimeout(timeout);
+                    finish(audio.duration);
+                } else if (audio.duration === Infinity) {
+                    audio.currentTime = 1e101;
+                }
+            });
+
+            audio.addEventListener("timeupdate", () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    window.clearTimeout(timeout);
+                    finish(audio.duration);
+                }
+            });
+
+            audio.addEventListener("durationchange", () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    window.clearTimeout(timeout);
+                    finish(audio.duration);
+                }
+            });
+
+            audio.addEventListener("error", () => {
+                window.clearTimeout(timeout);
+                finish(0);
+            });
+
+            audio.src = srcUrl;
+        });
+    }
+
+    async function readLocalFileDuration(file: File): Promise<string> {
+        const objUrl = URL.createObjectURL(file);
+        try {
+            return await probeDurationFromSrc(objUrl);
+        } finally {
+            URL.revokeObjectURL(objUrl);
+        }
+    }
+
+    function refreshDurationSummary(): void {
+        const entries = Object.entries(trackDurationMap)
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([idx, dur]) => `#${Number(idx) + 1}: ${dur}`);
+
+        if (entries.length > 0) {
+            trackDurationsSummary.textContent = `Duración real detectada: ${entries.join(" · ")}`;
+            trackDurationsSummary.className = "file-status is-done";
+        } else {
+            trackDurationsSummary.textContent =
+                "La duración se lee directamente del archivo de audio.";
+            trackDurationsSummary.className = "file-status";
+        }
+    }
+
+    // Selector origen PC vs Google Drive
+    document
+        .querySelectorAll<HTMLInputElement>('input[name="mediaSource"]')
+        .forEach((radio) => {
+            radio.addEventListener("change", () => {
+                const isDrive = radio.value === "drive" && radio.checked;
+                sourcePcBlock.hidden = isDrive;
+                sourceDriveBlock.hidden = !isDrive;
+            });
+        });
+
+    async function applyDriveFolder(
+        folder: RemoteReleaseFolder,
+    ): Promise<void> {
+        const { year, cleanTitle } = parseFolderYearAndTitle(folder.folderName);
+
+        editorTitle.textContent = `Importando: ${cleanTitle}`;
+        editingSlugBadge.hidden = true;
+        slugInput.readOnly = false;
+
+        titleInput.value = cleanTitle;
+        slugInput.value = slugify(cleanTitle);
+        categoryInput.value = folder.audios.length > 1 ? "ALBUM" : "SINGLE";
+        statusInput.value = "RELEASED";
+        dateInput.value = `${year}.01.01 release`;
+        eraInput.value = year;
+        coverUrlInput.value = folder.cover?.publicUrl || "";
+
+        trackAudioMap = {};
+        trackDurationMap = {};
+
+        const sortedAudios = [...folder.audios].sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, { numeric: true }),
+        );
+
+        const firstAudio = sortedAudios[0];
+        if (firstAudio) {
+            audioUrlInput.value = firstAudio.publicUrl;
+            tracksRawInput.value = sortedAudios
+                .map(
+                    (audio, idx) =>
+                        cleanTrackTitle(audio.name) ||
+                        `${cleanTitle} ${idx + 1}`,
+                )
+                .join("\n");
+
+            driveImportStatus.textContent =
+                "Leyendo duración real de los audios...";
+            driveImportStatus.className = "file-status is-uploading";
+
+            for (let idx = 0; idx < sortedAudios.length; idx++) {
+                const audio = sortedAudios[idx];
+                if (!audio) continue;
+                trackAudioMap[idx] = audio.publicUrl;
+                trackDurationMap[idx] = await probeDurationFromSrc(
+                    audio.publicUrl,
+                );
+                refreshDurationSummary();
+            }
+        } else {
+            audioUrlInput.value = "";
+            tracksRawInput.value = cleanTitle;
+            refreshDurationSummary();
+        }
+
+        driveImportStatus.textContent = `Carpeta cargada (${year}): ${sortedAudios.length} pista(s)`;
+        driveImportStatus.className = "file-status is-done";
+        notify(`Carpeta "${folder.folderName}" cargada`, "info");
+    }
+
+    async function loadDriveFolders(): Promise<void> {
+        try {
+            const res = await fetch("/api/admin/list-media");
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Error Drive");
+
+            const rawFolders: RemoteReleaseFolder[] = data.folders || [];
+            driveFolders = rawFolders.filter(
+                (f) => f.folderName !== "_metadata",
+            );
+
+            driveFolderSelect.innerHTML =
+                `<option value="">-- Selecciona carpeta (${driveFolders.length}) --</option>` +
+                driveFolders
+                    .map(
+                        (f) =>
+                            `<option value="${f.folderId}">${f.folderName} (${f.audios.length} pistas)</option>`,
+                    )
+                    .join("");
+        } catch {
+            driveFolderSelect.innerHTML = `<option value="">Sin carpetas disponibles en Drive</option>`;
+        }
+    }
+
+    driveFolderSelect?.addEventListener("change", () => {
+        const folder = driveFolders.find(
+            (f) => f.folderId === driveFolderSelect.value,
+        );
+        if (folder) void applyDriveFolder(folder);
+    });
+
+    titleInput?.addEventListener("input", () => {
+        if (!editingSlugBadge.hidden) return;
+        slugInput.value = slugify(titleInput.value);
+    });
+
+    // Subir Portada
+    coverFileInput?.addEventListener("change", async () => {
+        const file = coverFileInput.files?.[0];
+        if (!file) return;
+
+        const releaseTitle = titleInput.value.trim() || "Sin Titulo";
+        const yearPrefix = eraInput.value.trim();
+        const folderTitle = /^\d{4}$/.test(yearPrefix)
+            ? `${yearPrefix} - ${releaseTitle}`
+            : releaseTitle;
+        const slug = slugInput.value.trim() || slugify(releaseTitle);
+
+        coverStatus.textContent = "Subiendo...";
+        coverStatus.className = "file-status is-uploading";
+
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("targetType", "cover");
+        fd.append("slug", slug);
+        fd.append("folderName", folderTitle);
+        fd.append("uploadToCloud", String(chkUploadToDrive.checked));
+
+        try {
+            const res = await fetch("/api/admin/upload", {
+                method: "POST",
+                body: fd,
+            });
+            const data = await res.json();
+            if (!res.ok)
+                throw new Error(data.error || "Error subiendo portada");
+
+            coverUrlInput.value = data.publicUrl;
+            coverStatus.textContent = data.alreadyExisted
+                ? "Ya existía"
+                : "Portada lista";
+            coverStatus.className = "file-status is-done";
+        } catch (err) {
+            coverStatus.textContent = `Error: ${(err as Error).message}`;
+            coverStatus.className = "file-status is-error";
+        }
+    });
+
+    // Subir Audios
+    audioFileInput?.addEventListener("change", async () => {
+        const files = Array.from(audioFileInput.files || []);
+        if (files.length === 0) return;
+
+        const releaseTitle = titleInput.value.trim() || "Sin Titulo";
+        const yearPrefix = eraInput.value.trim();
+        const folderTitle = /^\d{4}$/.test(yearPrefix)
+            ? `${yearPrefix} - ${releaseTitle}`
+            : releaseTitle;
+        const baseSlug = slugInput.value.trim() || slugify(releaseTitle);
+        if (files.length > 1) categoryInput.value = "ALBUM";
+
+        trackAudioMap = {};
+        trackDurationMap = {};
+        const generatedTitles: string[] = [];
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (!file) continue;
+            const trackNum = String(i + 1).padStart(2, "0");
+            audioStatus.textContent = `Subiendo ${i + 1}/${files.length}...`;
+            audioStatus.className = "file-status is-uploading";
+
+            trackDurationMap[i] = await readLocalFileDuration(file);
+            refreshDurationSummary();
+
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("targetType", "audio");
+            fd.append("slug", `${baseSlug}-${trackNum}`);
+            fd.append("folderName", folderTitle);
+            fd.append("uploadToCloud", String(chkUploadToDrive.checked));
+
+            try {
+                const res = await fetch("/api/admin/upload", {
+                    method: "POST",
+                    body: fd,
+                });
+                const data = await res.json();
+                if (!res.ok)
+                    throw new Error(data.error || "Error subiendo audio");
+
+                trackAudioMap[i] = data.publicUrl;
+                if (i === 0) audioUrlInput.value = data.publicUrl;
+                generatedTitles.push(
+                    cleanTrackTitle(file.name) || `Pista ${i + 1}`,
+                );
+            } catch (err) {
+                audioStatus.textContent = `Error: ${(err as Error).message}`;
+                audioStatus.className = "file-status is-error";
+                return;
+            }
+        }
+
+        tracksRawInput.value = generatedTitles.join("\n");
+        audioStatus.textContent = `${files.length} pista(s) listas`;
+        audioStatus.className = "file-status is-done";
+    });
+
+    // Botón Nuevo Lanzamiento
+    document
+        .getElementById("btnNewReleaseMode")
+        ?.addEventListener("click", () => {
+            form.reset();
+            trackAudioMap = {};
+            trackDurationMap = {};
+            refreshDurationSummary();
+            editorTitle.textContent = "Nuevo Lanzamiento";
+            editingSlugBadge.hidden = true;
+            slugInput.readOnly = false;
+            sourcePcBlock.hidden = false;
+            sourceDriveBlock.hidden = true;
+            coverStatus.textContent = "Sin archivo";
+            coverStatus.className = "file-status";
+            audioStatus.textContent = "Opcional si es UPCOMING";
+            audioStatus.className = "file-status";
+        });
+
+    // Botones Editar
+    document
+        .querySelectorAll<HTMLButtonElement>(".btn-edit-release")
+        .forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const row = btn.closest<HTMLElement>(".release-row");
+                const rawJson = row?.dataset.releaseJson;
+                if (!rawJson) return;
+
+                const rel = JSON.parse(rawJson);
+                editorTitle.textContent = `Editando: ${rel.title}`;
+                editingSlugBadge.textContent = rel.slug;
+                editingSlugBadge.hidden = false;
+
+                titleInput.value = rel.title || "";
+                slugInput.value = rel.slug || "";
+                slugInput.readOnly = true;
+                categoryInput.value = rel.category || "SINGLE";
+                statusInput.value = rel.status || "RELEASED";
+                dateInput.value = rel.releaseDate || "";
+                eraInput.value = rel.era || "2026";
+                descInput.value = rel.description || "";
+                coverUrlInput.value = rel.cover || "";
+                externalUrlInput.value = rel.externalLinks?.[0]?.url || "";
+
+                trackAudioMap = {};
+                trackDurationMap = {};
+
+                const tracksList: Array<{
+                    title: string;
+                    duration: string;
+                    previewAudio?: string;
+                }> = rel.tracks || [];
+
+                tracksList.forEach((t, idx) => {
+                    const audio =
+                        t.previewAudio ||
+                        (idx === 0 ? rel.player?.localPreviewAudio : undefined);
+                    if (audio) trackAudioMap[idx] = audio;
+                    if (
+                        t.duration &&
+                        t.duration !== "03:00" &&
+                        t.duration !== "00:00"
+                    ) {
+                        trackDurationMap[idx] = t.duration;
+                    }
+                });
+
+                const firstAudio =
+                    rel.player?.localPreviewAudio || trackAudioMap[0] || "";
+                audioUrlInput.value = firstAudio;
+                tracksRawInput.value = tracksList
+                    .map((t) => t.title)
+                    .join("\n");
+                refreshDurationSummary();
+                form.scrollIntoView({ behavior: "smooth" });
+
+                for (let idx = 0; idx < tracksList.length; idx++) {
+                    const audioSrc = trackAudioMap[idx];
+                    if (!trackDurationMap[idx] && audioSrc) {
+                        trackDurationMap[idx] =
+                            await probeDurationFromSrc(audioSrc);
+                        refreshDurationSummary();
+                    }
+                }
+            });
+        });
+
+    // Botones Eliminar
+    document
+        .querySelectorAll<HTMLButtonElement>(".btn-delete-release")
+        .forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const slug = btn.dataset.slug;
+                const title = btn.dataset.title;
+                if (!slug || !window.confirm(`¿Eliminar "${title}"?`)) return;
+
+                try {
+                    const res = await fetch("/api/admin/delete-release", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ slug }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok)
+                        throw new Error(data.error || "Error al eliminar");
+
+                    notify(data.message, "success");
+                    btn.closest(".release-row")?.remove();
+                } catch (err) {
+                    notify((err as Error).message, "error");
+                }
+            });
+        });
+
+    // Guardar Lanzamiento
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const mainAudioUrl = audioUrlInput.value.trim();
+        const lines = tracksRawInput.value
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean);
+
+        const tracks = lines.map((line, idx) => {
+            const cleanTitle = line.split("|")[0]?.trim() || `Pista ${idx + 1}`;
+            const trackAudio =
+                trackAudioMap[idx] || (idx === 0 ? mainAudioUrl : undefined);
+            const validDuration =
+                trackDurationMap[idx] &&
+                /^\d{2}:\d{2}$/.test(trackDurationMap[idx]!)
+                    ? trackDurationMap[idx]!
+                    : "00:00";
+
+            return {
+                number: String(idx + 1).padStart(2, "0"),
+                title: cleanTitle,
+                duration: validDuration,
+                ...(trackAudio ? { previewAudio: trackAudio } : {}),
+            };
+        });
+
+        const extUrl = externalUrlInput.value.trim();
+        const payload = {
+            id: slugInput.value.trim(),
+            slug: slugInput.value.trim(),
+            title: titleInput.value.trim(),
+            category: categoryInput.value,
+            status: statusInput.value,
+            releaseDate: dateInput.value.trim(),
+            era: eraInput.value.trim(),
+            cover: coverUrlInput.value.trim(),
+            ...(descInput.value.trim()
+                ? { description: descInput.value.trim() }
+                : {}),
+            ...(mainAudioUrl
+                ? {
+                      player: {
+                          type: "native",
+                          localPreviewAudio: mainAudioUrl,
+                      },
+                  }
+                : {}),
+            tracks,
+            externalLinks: extUrl ? [{ label: "Escuchar", url: extUrl }] : [],
+        };
+
+        try {
+            const res = await fetch("/api/admin/save-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    entity: "release",
+                    payload,
+                    backupToCloud: chkBackupJsonToDrive.checked,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Error al guardar");
+
+            notify(data.message, "success");
+            window.setTimeout(() => window.location.reload(), 700);
+        } catch (err) {
+            notify((err as Error).message, "error");
+        }
+    });
+
+    void loadDriveFolders();
+</script>
+
+<style>
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h2 {
+        margin: 0;
+        font-size: 1.45rem;
+    }
+
+    .panel-header p {
+        margin: 0.25rem 0 0;
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+    }
+
+    .release-split-grid {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 1.75rem;
+        align-items: start;
+    }
+
+    .catalog-list-card,
+    .editor-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        padding: 1.25rem;
+    }
+
+    .catalog-list-card h3,
+    .editor-header h3 {
+        margin: 0 0 1rem;
+        font-size: 0.95rem;
+    }
+
+    .release-items-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .release-row {
+        display: grid;
+        grid-template-columns: 50px 1fr auto;
+        gap: 0.7rem;
+        align-items: center;
+        padding: 0.6rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-primary);
+    }
+
+    .row-thumb {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+    }
+
+    .row-top {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+    }
+
+    .status-pill {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        padding: 0.1rem 0.35rem;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+
+    .status-pill.is-released {
+        border-color: var(--accent-brand);
+        color: var(--accent-brand);
+    }
+
+    .row-meta {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 0.2rem;
+    }
+
+    .row-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .btn-icon {
+        padding: 0.25rem 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        border: 1px solid var(--border-color);
+        background: transparent;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    .btn-icon:hover {
+        border-color: var(--accent-brand);
+    }
+
+    .btn-icon.is-danger:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+    }
+
+    .editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .slug-badge {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 0.2rem 0.5rem;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .form-section {
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+        margin: 0 0 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .form-section legend {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 0 0.45rem;
+        color: var(--accent-brand);
+    }
+
+    .source-row {
+        display: flex;
+        gap: 1.25rem;
+    }
+
+    .radio-option,
+    .checkbox-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+
+    .source-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+    }
+
+    .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0.8rem;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.82rem;
+    }
+
+    .field span {
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 0.55rem 0.7rem;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.86rem;
+    }
+
+    .media-upload-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+    }
+
+    .upload-box {
+        background-color: var(--bg-primary);
+        border: 1px dashed var(--border-color);
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .upload-label strong {
+        display: block;
+        font-size: 0.8rem;
+    }
+
+    .upload-hint {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+    }
+
+    .file-status {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--text-secondary);
+    }
+
+    .file-status.is-uploading {
+        color: #f59e0b;
+    }
+
+    .file-status.is-done {
+        color: var(--accent-brand);
+    }
+
+    .file-status.is-error {
+        color: #ef4444;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        padding: 0.65rem 1.2rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+
+    .btn-primary {
+        background-color: var(--accent-brand);
+        color: #fff;
+    }
+
+    .btn-secondary {
+        background-color: var(--bg-surface);
+        border-color: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    @media (max-width: 1024px) {
+        .release-split-grid,
+        .media-upload-grid,
+        .grid-2,
+        .grid-3 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

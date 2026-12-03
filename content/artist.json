@@ -1,0 +1,45 @@
+{
+  "artistName": "Yomán",
+  "tagline": "Songwriter · Spoken Word & Indie Narrative",
+  "shortBio": "Introspective lyrics, non-linear arrangements, and narrative worlds built between voice, atmosphere, and emotion.",
+  "fullBiography": [
+    "Yomán es un proyecto musical enfocado en la intersección entre la canción de autor alternativa, el spoken word y el diseño sonoro atmosférico.",
+    "Concebido como un archivo vivo de historias fragmentadas, cada lanzamiento explora estructuras no lineales donde la palabra hablada y la instrumentación minimalista construyen universos emocionales propios.",
+    "Desde sus primeras entregas en la era fundacional de Automata hasta el ciclo conceptual actual de Andrómeda, el proyecto prioriza la honestidad lírica y la experimentación narrativa."
+  ],
+  "visualIdentity": {
+    "accentColorLight": "#304678",
+    "accentColorDark": "#aa5fbf",
+    "heroPhoto": "/assets/artist/artist-portrait.webp",
+    "heroPhotoAlt": "Retrato oficial de Yomán en estudio atmosférico",
+    "logoSvg": "/assets/svg/brand-mark.svg",
+    "footerWaveSvg": "/assets/svg/footer-wave.svg"
+  },
+  "socials": [
+    {
+      "platform": "spotify",
+      "url": "https://open.spotify.com/intl-es/artist/67BdlNDvFCa6aRWlcrlWUy",
+      "label": "Spotify"
+    },
+    {
+      "platform": "email",
+      "url": "mailto:contacto@yomanmusic.com",
+      "label": "Email"
+    },
+    {
+      "platform": "instagram",
+      "url": "https://instagram.com/",
+      "label": "Instagram"
+    },
+    {
+      "platform": "youtube",
+      "url": "https://youtube.com/",
+      "label": "YouTube"
+    },
+    {
+      "platform": "discord",
+      "url": "https://discord.com/",
+      "label": "Discord"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "themeDefault": "system",
+  "heroLayout": "split",
+  "gridColumns": 4,
+  "showFeaturedRelease": true,
+  "featuredReleaseSlug": "none",
+  "showWaveform": true,
+  "showFooterWave": true
+}

@@ -1,0 +1,689 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import { getCatalogRepository } from "../../core/container";
+import type { ReleaseItem } from "../../security/schemas";
+
+export async function getStaticPaths() {
+  const catalog = getCatalogRepository();
+  const releases = await catalog.listReleases();
+  return releases.map((release) => ({
+    params: { slug: release.slug },
+    props: { release },
+  }));
+}
+
+interface Props {
+  release?: ReleaseItem;
+}
+
+const catalog = getCatalogRepository();
+const artist = await catalog.getArtist();
+const layout = await catalog.getLayout();
+
+let currentRelease = Astro.props.release;
+if (!currentRelease && Astro.params.slug) {
+  currentRelease = await catalog.getReleaseBySlug(Astro.params.slug);
+}
+
+const release: ReleaseItem = currentRelease ?? {
+  id: "not-found",
+  slug: "not-found",
+  title: "Lanzamiento no encontrado",
+  category: "SINGLE",
+  status: "UPCOMING",
+  releaseDate: "",
+  era: "",
+  cover: artist.visualIdentity.heroPhoto,
+  tracks: [],
+  externalLinks: [],
+};
+
+const isUpcoming = release.status === "UPCOMING";
+const playableTracks = release.tracks
+  .map((t, index) => ({
+    index,
+    number: t.number,
+    title: t.title,
+    duration: t.duration,
+    audioSrc:
+      t.previewAudio ||
+      (index === 0 ? release.player?.localPreviewAudio : undefined),
+  }))
+  .filter(
+    (
+      t,
+    ): t is {
+      index: number;
+      number: string;
+      title: string;
+      duration: string;
+      audioSrc: string;
+    } => Boolean(t.audioSrc),
+  );
+
+const initialAudioSrc =
+  playableTracks[0]?.audioSrc || release.player?.localPreviewAudio;
+
+const hasNativeAudio = !isUpcoming && Boolean(initialAudioSrc);
+const externalPlayer =
+  !isUpcoming &&
+  release.player?.type === "embed" &&
+  Boolean(release.player.embedUrl)
+    ? release.player
+    : null;
+---
+
+<MainLayout
+  title={`${release.title} — ${artist.artistName}`}
+  description={
+    release.description ||
+    `${release.title} (${release.category}) by ${artist.artistName}`
+  }
+  artist={artist}
+  layout={layout}
+>
+  <article class="release-detail-page">
+    <nav class="breadcrumb-nav" aria-label="Volver al catálogo">
+      <a href="/#discography" class="back-link">
+        &larr; BACK TO DISCOGRAPHY
+      </a>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="detail-cover-col">
+        <div class="cover-frame">
+          <img
+            src={release.cover}
+            alt={`Portada de ${release.title}`}
+            width="600"
+            height="600"
+            class="detail-cover-img"
+          />
+        </div>
+
+        <div class="release-badges">
+          <span class="badge-item">{release.category}</span>
+          <span class="badge-item">{release.era}</span>
+          {isUpcoming && <span class="badge-item is-upcoming">UPCOMING</span>}
+        </div>
+      </div>
+
+      <div class="detail-info-col">
+        <header class="detail-header">
+          <p class="release-date-label">{release.releaseDate}</p>
+          <h1 class="detail-title">{release.title}</h1>
+        </header>
+
+        {release.description && (
+          <p class="detail-description">{release.description}</p>
+        )}
+
+        {/* REPRODUCTOR NATIVO CON CACHÉ LOCAL Y REPRODUCCIÓN CONTINUA */}
+        {hasNativeAudio && initialAudioSrc && (
+          <div
+            class="native-audio-box"
+            id="releasePlayerBox"
+            data-tracks={JSON.stringify(playableTracks)}
+          >
+            <div class="player-top-row">
+              <div class="now-playing-info">
+                <span class="player-label">NOW PLAYING</span>
+                <strong id="nowPlayingTitle" class="now-playing-title">
+                  {playableTracks[0]?.number || "01"}.{" "}
+                  {playableTracks[0]?.title || release.title}
+                </strong>
+              </div>
+              <span id="audioCacheBadge" class="cache-badge">
+                LOADING...
+              </span>
+            </div>
+
+            <audio
+              id="releaseNativeAudio"
+              controls
+              preload="metadata"
+              class="native-audio-control"
+            >
+              Tu navegador no soporta el elemento de audio.
+            </audio>
+          </div>
+        )}
+
+        {/* REPRODUCTOR EXTERNO */}
+        {externalPlayer && (
+          <div class="external-embed-box">
+            <iframe
+              src={externalPlayer.embedUrl || ""}
+              title={`Reproductor de ${release.title}`}
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              allowfullscreen
+            />
+          </div>
+        )}
+
+        {/* TRACKLIST INTERACTIVO */}
+        <section class="tracklist-section" aria-labelledby="tracklist-heading">
+          <h2 id="tracklist-heading" class="section-subtitle">
+            TRACKLIST
+          </h2>
+          <ol class="tracklist-table" id="releaseTracklist">
+            {release.tracks.map((track, idx) => {
+              const trackAudio =
+                track.previewAudio ||
+                (idx === 0 ? release.player?.localPreviewAudio : undefined);
+              const isInteractive = !isUpcoming && Boolean(trackAudio);
+              const displayDur =
+                track.duration === "03:00" || track.duration === "00:00"
+                  ? "--:--"
+                  : track.duration;
+
+              return (
+                <li
+                  class={`track-row ${isInteractive ? "is-playable" : ""} ${idx === 0 && isInteractive ? "is-active" : ""}`}
+                  data-track-index={idx}
+                  data-audio-src={trackAudio || ""}
+                  data-track-title={`${track.number}. ${track.title}`}
+                >
+                  <span class="track-num">{track.number}</span>
+                  <span class="track-name">
+                    {isInteractive ? (
+                      <button type="button" class="track-play-btn">
+                        <span class="play-glyph" aria-hidden="true">
+                          &#9654;
+                        </span>
+                        <span>{track.title}</span>
+                      </button>
+                    ) : (
+                      track.title
+                    )}
+                  </span>
+                  <span class="track-duration" data-duration-cell>
+                    {displayDur}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* ENLACES EXTERNOS VERIFICADOS */}
+        {release.externalLinks.length > 0 && (
+          <section class="external-links-section">
+            <h2 class="section-subtitle">LISTEN / LINKS</h2>
+            <div class="links-row">
+              {release.externalLinks.map((link) => (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="external-platform-link"
+                >
+                  {link.label} &nearr;
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</MainLayout>
+
+<script>
+  import {
+    resolvePlayableAudioUrl,
+    warmAudioCacheInBackground,
+  } from "../../lib/audio-cache";
+
+  interface QueueTrack {
+    index: number;
+    number: string;
+    title: string;
+    duration: string;
+    audioSrc: string;
+  }
+
+  function formatMmSs(seconds: number): string {
+    if (!Number.isFinite(seconds) || seconds <= 0) return "";
+    const total = Math.round(seconds);
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function updateRowDuration(
+    trackIndex: number,
+    durationSeconds: number,
+  ): void {
+    const real = formatMmSs(durationSeconds);
+    if (!real) return;
+    const cell = document.querySelector<HTMLElement>(
+      `#releaseTracklist .track-row[data-track-index="${trackIndex}"] [data-duration-cell]`,
+    );
+    if (cell) {
+      cell.textContent = real;
+    }
+  }
+
+  function readBlobAudioDuration(blobObjectUrl: string): Promise<number> {
+    return new Promise((resolve) => {
+      const probe = document.createElement("audio");
+      probe.preload = "metadata";
+
+      let settled = false;
+      const finish = (seconds: number) => {
+        if (settled) return;
+        settled = true;
+        probe.removeAttribute("src");
+        probe.load();
+        resolve(seconds);
+      };
+
+      const timer = window.setTimeout(() => finish(0), 6000);
+
+      probe.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(probe.duration) && probe.duration > 0) {
+          window.clearTimeout(timer);
+          finish(probe.duration);
+        }
+      });
+
+      probe.addEventListener("error", () => {
+        window.clearTimeout(timer);
+        finish(0);
+      });
+
+      probe.src = blobObjectUrl;
+    });
+  }
+
+  function initReleaseAudioPlayer(): void {
+    const playerBox = document.getElementById("releasePlayerBox");
+    const rawAudioEl = document.getElementById("releaseNativeAudio");
+    if (!playerBox || !(rawAudioEl instanceof HTMLAudioElement)) return;
+
+    const audioEl: HTMLAudioElement = rawAudioEl;
+    const badgeEl = document.getElementById("audioCacheBadge");
+    const nowPlayingEl = document.getElementById("nowPlayingTitle");
+    const trackRows = Array.from(
+      document.querySelectorAll<HTMLLIElement>(
+        "#releaseTracklist .track-row.is-playable",
+      ),
+    );
+
+    let queue: QueueTrack[] = [];
+    try {
+      queue = JSON.parse(playerBox.dataset.tracks || "[]") as QueueTrack[];
+    } catch {
+      queue = [];
+    }
+
+    let currentQueuePos = 0;
+
+    function highlightActiveRow(trackIndex: number): void {
+      document.querySelectorAll("#releaseTracklist .track-row").forEach((r) => {
+        r.classList.remove("is-active");
+      });
+      const activeRow = document.querySelector<HTMLLIElement>(
+        `#releaseTracklist .track-row[data-track-index="${trackIndex}"]`,
+      );
+      activeRow?.classList.add("is-active");
+    }
+
+    async function loadAndPlayQueueIndex(
+      queuePos: number,
+      autoplay: boolean,
+    ): Promise<void> {
+      const target = queue[queuePos];
+      if (!target) return;
+
+      currentQueuePos = queuePos;
+      highlightActiveRow(target.index);
+
+      if (nowPlayingEl) {
+        nowPlayingEl.textContent = `${target.number}. ${target.title}`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = "LOADING...";
+        badgeEl.classList.remove("is-cached");
+      }
+
+      const resolved = await resolvePlayableAudioUrl(target.audioSrc);
+      audioEl.src = resolved.url;
+
+      if (badgeEl) {
+        badgeEl.textContent = resolved.fromCache ? "CACHED" : "DOWNLOADED";
+        badgeEl.classList.toggle("is-cached", true);
+      }
+
+      if (autoplay) {
+        try {
+          await audioEl.play();
+        } catch {
+          // El usuario puede pulsar Play manualmente si el navegador bloquea autoplay
+        }
+      }
+    }
+
+    audioEl.addEventListener("ended", () => {
+      const nextPos = currentQueuePos + 1;
+      if (nextPos < queue.length) {
+        void loadAndPlayQueueIndex(nextPos, true);
+      }
+    });
+
+    const syncCurrentDuration = () => {
+      const currentTrack = queue[currentQueuePos];
+      if (
+        currentTrack &&
+        Number.isFinite(audioEl.duration) &&
+        audioEl.duration > 0
+      ) {
+        updateRowDuration(currentTrack.index, audioEl.duration);
+      }
+    };
+
+    audioEl.addEventListener("loadedmetadata", syncCurrentDuration);
+    audioEl.addEventListener("durationchange", syncCurrentDuration);
+
+    trackRows.forEach((row) => {
+      row.addEventListener("click", () => {
+        const trackIndex = Number(row.dataset.trackIndex);
+        const foundPos = queue.findIndex((item) => item.index === trackIndex);
+        if (foundPos !== -1) {
+          void loadAndPlayQueueIndex(foundPos, true);
+        }
+      });
+    });
+
+    if (queue.length > 0) {
+      void (async () => {
+        await loadAndPlayQueueIndex(0, false);
+
+        const remainingUrls = queue.slice(1).map((t) => t.audioSrc);
+        await warmAudioCacheInBackground(remainingUrls);
+
+        for (const item of queue) {
+          const cell = document.querySelector<HTMLElement>(
+            `#releaseTracklist .track-row[data-track-index="${item.index}"] [data-duration-cell]`,
+          );
+          const currentDur = cell?.textContent?.trim() || "";
+          if (
+            currentDur === "--:--" ||
+            currentDur === "00:00" ||
+            currentDur === "03:00"
+          ) {
+            const cached = await resolvePlayableAudioUrl(item.audioSrc);
+            const secs = await readBlobAudioDuration(cached.url);
+            if (secs > 0) updateRowDuration(item.index, secs);
+          }
+        }
+      })();
+    }
+  }
+
+  initReleaseAudioPlayer();
+</script>
+
+<style>
+  .release-detail-page {
+    max-width: var(--max-width-editorial);
+    margin: 0 auto;
+    padding: 2rem var(--gutter-editorial) 4rem;
+  }
+
+  .breadcrumb-nav {
+    margin-bottom: 2rem;
+  }
+
+  .back-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .back-link:hover {
+    color: var(--text-primary);
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .cover-frame {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .detail-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .release-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .badge-item {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .badge-item.is-upcoming {
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+  }
+
+  .release-date-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin: 0 0 0.4rem;
+  }
+
+  .detail-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+    line-height: 1.1;
+    margin: 0 0 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .detail-description {
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin: 0 0 2rem;
+    max-width: 60ch;
+  }
+
+  .native-audio-box {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    padding: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .player-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .now-playing-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .player-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  .now-playing-title {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cache-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .cache-badge.is-cached {
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+  }
+
+  .native-audio-control {
+    width: 100%;
+    height: 40px;
+  }
+
+  .external-embed-box {
+    margin-bottom: 2rem;
+  }
+
+  .section-subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    margin: 0 0 0.85rem;
+  }
+
+  .tracklist-section {
+    margin-bottom: 2rem;
+  }
+
+  .tracklist-table {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .track-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.4rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.92rem;
+    transition: background-color 0.15s ease;
+  }
+
+  .track-row.is-playable {
+    cursor: pointer;
+  }
+
+  .track-row.is-playable:hover {
+    background-color: var(--bg-surface);
+  }
+
+  .track-row.is-active {
+    background-color: var(--bg-surface);
+    border-left: 3px solid var(--accent-brand);
+    padding-left: 0.65rem;
+  }
+
+  .track-row.is-active .track-num,
+  .track-row.is-active .track-play-btn {
+    color: var(--accent-brand);
+    font-weight: 700;
+  }
+
+  .track-num,
+  .track-duration {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .track-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .track-play-btn:hover {
+    color: var(--accent-brand);
+  }
+
+  .play-glyph {
+    font-size: 0.65rem;
+    color: var(--accent-brand);
+  }
+
+  .links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .external-platform-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .external-platform-link:hover {
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+  }
+
+  @media (max-width: 860px) {
+    .detail-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .cover-frame {
+      max-width: 360px;
+    }
+  }
+</style>

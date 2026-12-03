@@ -1,0 +1,78 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface SocialLink {
+    platform: string;
+    url: string;
+}
+
+interface Props {
+    socials: SocialLink[];
+}
+
+const { socials } = Astro.props;
+
+const platformIcon: Record<string, string> = {
+    spotify: "ph:spotify-logo",
+    youtube: "ph:youtube-logo",
+    instagram: "ph:instagram-logo",
+    bandcamp: "ph:music-notes",
+    soundcloud: "ph:cloud",
+    x: "ph:x-logo",
+    twitter: "ph:x-logo",
+    facebook: "ph:facebook-logo",
+    tiktok: "ph:tiktok-logo",
+    email: "ph:envelope-simple",
+};
+---
+
+<ul class="contact-list" aria-label="Canales oficiales">
+    {socials.map((item) => {
+        const icon = platformIcon[item.platform.toLowerCase()] || "ph:link";
+        const isMail = item.url.startsWith("mailto:");
+        return (
+            <li>
+                <a
+                    href={item.url}
+                    target={isMail ? undefined : "_blank"}
+                    rel={isMail ? undefined : "noopener noreferrer"}
+                    class="contact-link"
+                    aria-label={item.platform}
+                    title={item.platform}
+                >
+                    <Icon name={icon} class="contact-icon" />
+                </a>
+            </li>
+        );
+    })}
+</ul>
+
+<style>
+    .contact-list {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2.25rem;
+        margin: 3.5rem 0 0;
+        padding: 0;
+    }
+
+    .contact-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+
+    .contact-link:hover {
+        color: var(--accent-brand);
+    }
+
+    .contact-icon {
+        width: 24px;
+        height: 24px;
+    }
+</style>

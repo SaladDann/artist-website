@@ -1,0 +1,43 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import AdminShell from "../../components/admin/AdminShell.astro";
+import ReleaseManagerPanel from "../../components/admin/ReleaseManagerPanel.astro";
+import ArtistIdentityForm from "../../components/admin/ArtistIdentityForm.astro";
+import LayoutCustomizerForm from "../../components/admin/LayoutCustomizerForm.astro";
+import { getCatalogRepository, getMediaStorage } from "../../core/container";
+
+export const prerender = false;
+
+const isStudioEnabled =
+  import.meta.env.STUDIO_MODE === "true" || process.env.STUDIO_MODE === "true";
+
+if (!isStudioEnabled) {
+  return new Response("Not Found", { status: 404 });
+}
+
+const catalog = getCatalogRepository();
+const storage = getMediaStorage();
+
+const [artist, layout, releases] = await Promise.all([
+  catalog.getArtist(),
+  catalog.getLayout(),
+  catalog.listReleases(),
+]);
+---
+
+<MainLayout
+  title={`Admin Studio — ${artist.artistName}`}
+  description="Panel local de gestión artística"
+  artist={artist}
+  layout={layout}
+>
+  <AdminShell
+    artistName={artist.artistName}
+    storageProvider={storage.providerName}
+    totalReleases={releases.length}
+  >
+    <ReleaseManagerPanel releases={releases} />
+    <ArtistIdentityForm artist={artist} />
+    <LayoutCustomizerForm layout={layout} />
+  </AdminShell>
+</MainLayout>

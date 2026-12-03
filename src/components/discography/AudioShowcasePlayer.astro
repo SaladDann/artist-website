@@ -1,0 +1,202 @@
+---
+import type { ReleaseItem } from "../../security/schemas";
+
+interface Props {
+  release: ReleaseItem;
+}
+
+const { release } = Astro.props;
+const player = release.player;
+
+const playableTracks = release.tracks.filter((t) => Boolean(t.previewAudio));
+const initialAudio =
+  player?.localPreviewAudio || playableTracks[0]?.previewAudio;
+const initialTrackLabel = playableTracks[0]
+  ? `${playableTracks[0].number}. ${playableTracks[0].title}`
+  : release.title;
+
+const hasNative = Boolean(initialAudio);
+const hasEmbed = Boolean(player?.embedUrl);
+---
+
+{(hasNative || hasEmbed) && (
+  <div class="showcase-player" data-release-slug={release.slug}>
+    {hasNative && initialAudio && (
+      <div class="native-audio-box">
+        <div class="native-meta">
+          <span class="now-playing-title" id="nowPlayingLabel">
+            {initialTrackLabel}
+          </span>
+        </div>
+
+        <audio
+          id="nativeAudioElement"
+          controls
+          preload="none"
+          data-source-url={initialAudio}
+          class="native-audio-el"
+        >
+          Tu navegador no soporta la reproducción de audio HTML5.
+        </audio>
+      </div>
+    )}
+
+    {hasEmbed && player?.embedUrl && (
+      <div class="embed-box">
+        <button
+          type="button"
+          class="embed-facade-btn"
+          data-embed-url={player.embedUrl}
+          data-embed-title={`Reproductor de ${release.title}`}
+        >
+          Cargar reproductor
+        </button>
+      </div>
+    )}
+  </div>
+)}
+
+<script>
+  import { resolveCachedAudioUrl } from "../../lib/audio-cache";
+
+  const audioEl = document.getElementById(
+    "nativeAudioElement",
+  ) as HTMLAudioElement | null;
+  const nowPlayingLabel = document.getElementById("nowPlayingLabel");
+  let activeObjectUrl: string | null = null;
+  let isResolvedForCurrentSource = false;
+
+  async function loadAndPlayTrack(
+    sourceUrl: string,
+    title?: string,
+    autoPlay = true,
+  ) {
+    if (!audioEl) return;
+
+    if (title && nowPlayingLabel) {
+      nowPlayingLabel.textContent = title;
+    }
+
+    const { objectUrl } = await resolveCachedAudioUrl(sourceUrl);
+
+    if (activeObjectUrl && activeObjectUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(activeObjectUrl);
+    }
+    activeObjectUrl = objectUrl;
+    isResolvedForCurrentSource = true;
+
+    audioEl.dataset.sourceUrl = sourceUrl;
+    audioEl.src = objectUrl;
+
+    if (autoPlay) {
+      await audioEl.play().catch(() => {});
+    }
+  }
+
+  // Interceptar el primer Play del reproductor nativo para usar CacheStorage
+  if (audioEl) {
+    audioEl.addEventListener("play", async () => {
+      const sourceUrl = audioEl.dataset.sourceUrl;
+      if (!sourceUrl || isResolvedForCurrentSource) return;
+
+      audioEl.pause();
+      await loadAndPlayTrack(sourceUrl, undefined, true);
+    });
+  }
+
+  // Conectar botones de pistas individuales del tracklist
+  document
+    .querySelectorAll<HTMLButtonElement>(".track-play-trigger")
+    .forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const trackSrc = btn.dataset.trackAudio;
+        const trackTitle = btn.dataset.trackTitle;
+        if (!trackSrc) return;
+
+        isResolvedForCurrentSource = false;
+        await loadAndPlayTrack(trackSrc, trackTitle, true);
+      });
+    });
+
+  // Carga diferida de iframe externo (cero trackers hasta hacer clic)
+  document
+    .querySelectorAll<HTMLButtonElement>(".embed-facade-btn")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const url = btn.dataset.embedUrl;
+        const title = btn.dataset.embedTitle || "Reproductor";
+        if (!url || !btn.parentElement) return;
+
+        const iframe = document.createElement("iframe");
+        iframe.src = url;
+        iframe.title = title;
+        iframe.width = "100%";
+        iframe.height = "152";
+        iframe.style.border = "0";
+        iframe.style.borderRadius = "6px";
+        iframe.loading = "lazy";
+        iframe.allow =
+          "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+
+        btn.parentElement.replaceChildren(iframe);
+      });
+    });
+</script>
+
+<style>
+  .showcase-player {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .native-audio-box {
+    padding: 1rem 1.25rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+  }
+
+  .native-meta {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .now-playing-title {
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .native-audio-el {
+    width: 100%;
+    height: 36px;
+    outline: none;
+  }
+
+  .embed-facade-btn {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .embed-facade-btn:hover {
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+  }
+</style>

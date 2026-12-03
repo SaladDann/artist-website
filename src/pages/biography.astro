@@ -1,0 +1,151 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import SocialLinksList from "../components/presentation/SocialLinksList.astro";
+import { getCatalogRepository } from "../core/container";
+
+const catalog = getCatalogRepository();
+const [artist, layout] = await Promise.all([
+  catalog.getArtist(),
+  catalog.getLayout(),
+]);
+---
+
+<MainLayout
+  title={`Biography — ${artist.artistName}`}
+  description={artist.shortBio}
+  artist={artist}
+  layout={layout}
+>
+  <article class="bio-page container" aria-labelledby="bio-heading">
+    <header class="bio-header">
+      <span class="bio-kicker">Biografía</span>
+      <h1 id="bio-heading" class="bio-title">
+        {artist.artistName}
+      </h1>
+      <p class="bio-tagline">{artist.tagline}</p>
+    </header>
+
+    <div class="bio-layout">
+      <figure class="bio-portrait">
+        <img
+          src={artist.visualIdentity.heroPhoto}
+          alt={artist.visualIdentity.heroPhotoAlt}
+          width="360"
+          height="360"
+        />
+        <figcaption class="bio-caption">
+          <strong>{artist.artistName}</strong>
+          <span>{artist.tagline}</span>
+        </figcaption>
+      </figure>
+
+      <div class="bio-text-col">
+        <div class="bio-prose">
+          {artist.fullBiography.map((paragraph) => (
+            <p class="bio-paragraph">{paragraph}</p>
+          ))}
+        </div>
+
+        <SocialLinksList socials={artist.socials} />
+      </div>
+    </div>
+  </article>
+</MainLayout>
+
+<style>
+  .bio-page {
+    padding-top: 3.5rem;
+    padding-bottom: 4rem;
+    max-width: 1080px;
+  }
+
+  .bio-header {
+    margin-bottom: 3rem;
+    max-width: 640px;
+  }
+
+  .bio-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .bio-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.75rem;
+  }
+
+  .bio-tagline {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .bio-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .bio-portrait {
+    margin: 0;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .bio-portrait img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: var(--shadow-card);
+    display: block;
+  }
+
+  .bio-caption {
+    margin-top: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .bio-caption span {
+    color: var(--text-muted);
+  }
+
+  .bio-prose {
+    max-width: 62ch;
+  }
+
+  .bio-paragraph {
+    font-size: 1.02rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin: 0 0 1.4rem;
+  }
+
+  @media (max-width: 780px) {
+    .bio-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .bio-portrait {
+      position: static;
+      max-width: 320px;
+    }
+    .bio-page {
+      padding-top: 2.5rem;
+    }
+  }
+</style>

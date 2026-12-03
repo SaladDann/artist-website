@@ -1,0 +1,198 @@
+---
+import type { LayoutConfig } from "../../security/schemas";
+
+interface Props {
+    layout: LayoutConfig;
+}
+
+const { layout } = Astro.props;
+---
+
+<section
+    id="panel-layout"
+    class="studio-panel"
+    role="tabpanel"
+    aria-labelledby="tab-layout"
+    hidden
+>
+    <header class="panel-header">
+        <div>
+            <h2>Diseño</h2>
+            <p>Tema, hero y columnas de la discografía.</p>
+        </div>
+    </header>
+
+    <form id="layoutCustomizerForm" class="layout-card">
+        <div class="grid-3">
+            <label class="field">
+                <span>Tema</span>
+                <select id="layTheme">
+                    <option
+                        value="system"
+                        selected={layout.themeDefault === "system"}
+                    >
+                        Auto
+                    </option>
+                    <option
+                        value="light"
+                        selected={layout.themeDefault === "light"}
+                    >
+                        Claro
+                    </option>
+                    <option
+                        value="dark"
+                        selected={layout.themeDefault === "dark"}
+                    >
+                        Oscuro
+                    </option>
+                </select>
+            </label>
+
+            <label class="field">
+                <span>Hero</span>
+                <select id="layHero">
+                    <option
+                        value="split"
+                        selected={layout.heroLayout === "split"}
+                    >
+                        Dividido
+                    </option>
+                    <option
+                        value="centered"
+                        selected={layout.heroLayout === "centered"}
+                    >
+                        Centrado
+                    </option>
+                </select>
+            </label>
+
+            <label class="field">
+                <span>Columnas</span>
+                <select id="layCols">
+                    <option value="2" selected={layout.gridColumns === 2}>
+                        2
+                    </option>
+                    <option value="3" selected={layout.gridColumns === 3}>
+                        3
+                    </option>
+                    <option value="4" selected={layout.gridColumns === 4}>
+                        4
+                    </option>
+                </select>
+            </label>
+        </div>
+
+        <div class="toggles-row">
+            <label class="checkbox-field">
+                <input
+                    type="checkbox"
+                    id="layWaveform"
+                    checked={layout.showWaveform}
+                />
+                <span>Onda decorativa</span>
+            </label>
+
+            <label class="checkbox-field">
+                <input
+                    type="checkbox"
+                    id="layFooterWave"
+                    checked={layout.showFooterWave}
+                />
+                <span>Ola en el pie</span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Guardar
+        </button>
+    </form>
+
+    <script
+        id="layoutBaseJson"
+        type="application/json"
+        set:html={JSON.stringify(layout)}
+    ></script>
+</section>
+
+<script>
+    const baseLayout = JSON.parse(
+        document.getElementById("layoutBaseJson")?.textContent || "{}",
+    );
+    const notify = (msg: string, type: "success" | "error" = "success") => {
+        const fn = (
+            window as unknown as {
+                showStudioToast?: (m: string, t: string) => void;
+            }
+        ).showStudioToast;
+        if (fn) fn(msg, type);
+    };
+
+    document
+        .getElementById("layoutCustomizerForm")
+        ?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const updated = {
+                ...baseLayout,
+                themeDefault: (
+                    document.getElementById("layTheme") as HTMLSelectElement
+                ).value,
+                heroLayout: (
+                    document.getElementById("layHero") as HTMLSelectElement
+                ).value,
+                gridColumns: Number(
+                    (document.getElementById("layCols") as HTMLSelectElement)
+                        .value,
+                ),
+                showWaveform: (
+                    document.getElementById("layWaveform") as HTMLInputElement
+                ).checked,
+                showFooterWave: (
+                    document.getElementById("layFooterWave") as HTMLInputElement
+                ).checked,
+            };
+
+            try {
+                const res = await fetch("/api/admin/save-config", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        entity: "layout",
+                        payload: updated,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok)
+                    throw new Error(data.error || "Error guardando layout");
+                notify(data.message, "success");
+            } catch (err) {
+                notify((err as Error).message, "error");
+            }
+        });
+</script>
+
+<style>
+    .layout-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .toggles-row {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .checkbox-field {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.88rem;
+        cursor: pointer;
+    }
+</style>

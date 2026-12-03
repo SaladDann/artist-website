@@ -1,0 +1,64 @@
+---
+---
+<button
+  type="button"
+  class="theme-toggle"
+  id="themeToggle"
+  aria-label="Alternar tema de color (Automático, Claro, Oscuro)"
+  title="Cambiar tema"
+>
+  <span class="theme-icon" aria-hidden="true">◐</span>
+  <span id="themeLabel">AUTO</span>
+</button>
+
+<style>
+  .theme-toggle {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0.32rem 0.65rem;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent-brand);
+  }
+</style>
+
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const labelEl = document.getElementById('themeLabel');
+  const STORAGE_KEY = 'artist-theme-pref';
+  const modes = ['auto', 'light', 'dark'] as const;
+
+  function applyTheme(mode: string) {
+    if (mode === 'light' || mode === 'dark') {
+      document.documentElement.setAttribute('data-theme', mode);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    if (labelEl) {
+      labelEl.textContent = mode.toUpperCase();
+    }
+  }
+
+  const saved = localStorage.getItem(STORAGE_KEY) || 'auto';
+  applyTheme(saved);
+
+  toggleBtn?.addEventListener('click', () => {
+    const current = localStorage.getItem(STORAGE_KEY) || 'auto';
+    const nextIdx = (modes.indexOf(current as (typeof modes)[number]) + 1) % modes.length;
+    const nextMode = modes[nextIdx] || 'auto';
+    localStorage.setItem(STORAGE_KEY, nextMode);
+    applyTheme(nextMode);
+  });
+</script>

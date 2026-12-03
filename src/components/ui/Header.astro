@@ -1,0 +1,130 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import type { ArtistConfig } from '../../security/schemas';
+
+interface Props {
+  artist: ArtistConfig;
+  currentPath?: string;
+}
+
+const { artist, currentPath = '/' } = Astro.props;
+const isStudioMode = import.meta.env.STUDIO_MODE === 'true' || process.env.STUDIO_MODE === 'true';
+---
+
+<header class="site-header container">
+  <a href="/" class="brand-logo" aria-label={`Inicio - ${artist.artistName}`}>
+    <span class="brand-name">{artist.artistName}</span>
+    <img
+      src={artist.visualIdentity.logoSvg}
+      alt=""
+      width="28"
+      height="28"
+      aria-hidden="true"
+    />
+  </a>
+
+  <div class="nav-wrapper">
+    <nav class="nav-row primary" aria-label="Navegación principal">
+      <a href="/" class:list={['nav-item', { active: currentPath === '/' }]}>HOME</a>
+      <a
+        href="/#discography"
+        class:list={['nav-item', { active: currentPath.startsWith('/discography') }]}
+      >
+        DISCOGRAPHY
+      </a>
+      <a href="/biography" class:list={['nav-item', { active: currentPath === '/biography' }]}>
+        BIOGRAPHY
+      </a>
+      {isStudioMode && (
+        <a href="/admin" class:list={['nav-item studio-pill', { active: currentPath === '/admin' }]}>
+          STUDIO ADMIN
+        </a>
+      )}
+      <ThemeToggle />
+    </nav>
+
+    <nav class="nav-row secondary" aria-label="Navegación secundaria">
+      <a href="/#featured">LATEST RELEASE</a>
+      <a href="/#catalog">ARCHIVE</a>
+      <a href="/biography#contact">CONTACT</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    padding-top: 2.25rem;
+    padding-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .brand-name {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .nav-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+  }
+
+  .nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.4rem;
+    text-transform: uppercase;
+  }
+
+  .nav-row.primary {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+  }
+
+  .nav-row.secondary {
+    font-size: 0.71rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  .nav-item {
+    position: relative;
+    padding-bottom: 3px;
+  }
+
+  .nav-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background-color: var(--accent-brand);
+  }
+
+  .studio-pill {
+    color: var(--accent-brand);
+    font-family: var(--font-mono);
+  }
+
+  @media (max-width: 720px) {
+    .nav-wrapper {
+      align-items: flex-start;
+    }
+  }
+</style>

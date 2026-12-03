@@ -1,0 +1,31 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import ArtistHero from "../components/presentation/ArtistHero.astro";
+import FeaturedReleaseBanner from "../components/discography/FeaturedReleaseBanner.astro";
+import ReleaseGrid from "../components/discography/ReleaseGrid.astro";
+import { getCatalogRepository } from "../core/container";
+
+const catalog = getCatalogRepository();
+const [artist, layout, releases] = await Promise.all([
+  catalog.getArtist(),
+  catalog.getLayout(),
+  catalog.listReleases(),
+]);
+
+const featuredRelease = layout.showFeaturedRelease
+  ? releases.find((r) => r.slug === layout.featuredReleaseSlug) || releases[0]
+  : undefined;
+---
+
+<MainLayout
+  title={`${artist.artistName} — ${artist.tagline}`}
+  description={artist.shortBio}
+  artist={artist}
+  layout={layout}
+>
+  <ArtistHero artist={artist} layout={layout} />
+
+  {featuredRelease && <FeaturedReleaseBanner release={featuredRelease} />}
+
+  <ReleaseGrid releases={releases} columns={layout.gridColumns} />
+</MainLayout>
