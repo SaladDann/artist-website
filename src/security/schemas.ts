@@ -29,24 +29,29 @@ const SafeSlugSchema = z.string().min(1).transform((val, ctx) => {
 });
 
 /**
- * Acepta rutas locales verificadas (/assets/..., /audio/...) O URLs HTTPS
- * provenientes de un CDN/Bucket configurado (Cloudflare R2, Google Cloud Storage, S3).
+ * Acepta rutas locales verificadas (/assets/..., /audio/...),
+ * referencias internas limpias de Drive (gdrive://audio/<id>)
+ * O URLs HTTPS válidas.
  */
 const MediaAssetUriSchema = z
     .string()
     .min(1)
     .refine((val) => !val.includes('..'), 'Path traversal detectado en ruta de activo')
     .refine((val) => {
-        if (val.startsWith('/')) {
-            return /^\/(assets|audio)\/[a-zA-Z0-9._/-]+$/.test(val);
+        const trimmed = val.trim();
+        if (/^gdrive:\/\/audio\/[a-zA-Z0-9_-]+$/.test(trimmed)) {
+            return true;
+        }
+        if (trimmed.startsWith('/')) {
+            return /^\/(assets|audio)\/[a-zA-Z0-9._/-]+$/.test(trimmed);
         }
         try {
-            const parsed = new URL(val);
+            const parsed = new URL(trimmed);
             return parsed.protocol === 'https:';
         } catch {
             return false;
         }
-    }, 'El recurso multimedia debe ser una ruta local (/assets o /audio) o una URL HTTPS válida');
+    }, 'El recurso multimedia debe ser una ruta local (/assets o /audio), gdrive://audio/<id> o una URL HTTPS válida');
 
 const HexColorSchema = z
     .string()

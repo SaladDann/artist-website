@@ -1,0 +1,53 @@
+{
+  "id": "2026-abstracto",
+  "slug": "2026-abstracto",
+  "title": "[2026] Abstracto",
+  "category": "ALBUM",
+  "status": "RELEASED",
+  "releaseDate": "2026.01.01 release",
+  "era": "2026",
+  "cover": "https://lh3.googleusercontent.com/d/1yymEFq3noiUTEkr7ZXVgOtjpyEOpUYln=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/1tfEorL82tTgXIJgAzXu_o0njoWnARV3q"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "Olmos",
+      "duration": "03:24",
+      "previewAudio": "gdrive://audio/1tfEorL82tTgXIJgAzXu_o0njoWnARV3q"
+    },
+    {
+      "number": "02",
+      "title": "Silencio",
+      "duration": "03:36",
+      "previewAudio": "gdrive://audio/1AxoaMMmG3aqLgnz3kg0o5I2t_wIaPvKO"
+    },
+    {
+      "number": "03",
+      "title": "DDA",
+      "duration": "03:53",
+      "previewAudio": "gdrive://audio/1R9SsCCKghueQGft4uBEamulK_oD6OJ33"
+    },
+    {
+      "number": "04",
+      "title": "El Sol",
+      "duration": "02:45",
+      "previewAudio": "gdrive://audio/1kUjD9jyUtjp73tt9e3VVe9g7Xw1Mj1aH"
+    },
+    {
+      "number": "05",
+      "title": "Abstracto",
+      "duration": "03:33",
+      "previewAudio": "gdrive://audio/1GBe-bkSQ1Ju3EvPy2RsT0m9Ib_Cvg0fS"
+    },
+    {
+      "number": "06",
+      "title": "Momentos",
+      "duration": "04:24",
+      "previewAudio": "gdrive://audio/1zCtYJ8veRuZa2K7ekSQ_5tT4FI0Leg7i"
+    }
+  ],
+  "externalLinks": []
+}

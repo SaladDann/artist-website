@@ -18,13 +18,18 @@ const { releases } = Astro.props;
         <div>
             <h2>Gestión de Discografía</h2>
             <p>
-                Crea, edita o elimina singles, EPs, álbumes y próximos
+                Crea, edita, sincroniza o elimina singles, EPs, álbumes y próximos
                 lanzamientos.
             </p>
         </div>
-        <button type="button" id="btnNewReleaseMode" class="btn-secondary">
-            + Nuevo Lanzamiento
-        </button>
+        <div class="header-actions">
+            <button type="button" id="btnSyncDriveCatalog" class="btn-secondary">
+                Sincronizar desde Drive
+            </button>
+            <button type="button" id="btnNewReleaseMode" class="btn-secondary">
+                + Nuevo Lanzamiento
+            </button>
+        </div>
     </header>
 
     <div class="release-split-grid">
@@ -305,6 +310,9 @@ const { releases } = Astro.props;
     const form = document.getElementById(
         "releaseEditorForm",
     ) as HTMLFormElement;
+    const btnSyncDriveCatalog = document.getElementById(
+        "btnSyncDriveCatalog",
+    ) as HTMLButtonElement | null;
     const titleInput = document.getElementById("relTitle") as HTMLInputElement;
     const slugInput = document.getElementById("relSlug") as HTMLInputElement;
     const categoryInput = document.getElementById(
@@ -373,6 +381,30 @@ const { releases } = Astro.props;
         ).showStudioToast;
         if (fn) fn(msg, type);
     }
+
+    btnSyncDriveCatalog?.addEventListener("click", async () => {
+        const originalText = btnSyncDriveCatalog.textContent || "Sincronizar desde Drive";
+        btnSyncDriveCatalog.disabled = true;
+        btnSyncDriveCatalog.textContent = "Sincronizando...";
+
+        try {
+            const res = await fetch("/api/admin/sync-drive", {
+                method: "POST",
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Error al sincronizar desde Drive");
+            }
+
+            notify(data.message || "Catálogo sincronizado desde Drive", "success");
+            window.setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            notify((err as Error).message, "error");
+        } finally {
+            btnSyncDriveCatalog.disabled = false;
+            btnSyncDriveCatalog.textContent = originalText;
+        }
+    });
 
     function slugify(raw: string): string {
         return raw
@@ -894,6 +926,12 @@ const { releases } = Astro.props;
         margin-bottom: 1.75rem;
         padding-bottom: 1rem;
         border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
     }
 
     .panel-header h2 {

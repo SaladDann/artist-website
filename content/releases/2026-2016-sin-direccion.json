@@ -1,0 +1,53 @@
+{
+  "id": "2016-sin-direccion",
+  "slug": "2016-sin-direccion",
+  "title": "[2016] Sin Dirección",
+  "category": "ALBUM",
+  "status": "RELEASED",
+  "releaseDate": "2026.01.01 release",
+  "era": "2026",
+  "cover": "https://lh3.googleusercontent.com/d/1mbCzER58MapthjyHv2NQtsMZ4Dguc-h8=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/1A2cypi7SUBFsjMPv9Upyba7SkH5pdTVp"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "Entro",
+      "duration": "02:03",
+      "previewAudio": "gdrive://audio/1A2cypi7SUBFsjMPv9Upyba7SkH5pdTVp"
+    },
+    {
+      "number": "02",
+      "title": "Sin Dirección",
+      "duration": "03:32",
+      "previewAudio": "gdrive://audio/1KOqIoqCet2PQYlgFN23M4wrO_4RsjqLV"
+    },
+    {
+      "number": "03",
+      "title": "Todo Mal",
+      "duration": "03:52",
+      "previewAudio": "gdrive://audio/1tWueGLS3qDc8e-epME_jzyXnRGH8fgTA"
+    },
+    {
+      "number": "04",
+      "title": "Vals de Cuidad",
+      "duration": "04:00",
+      "previewAudio": "gdrive://audio/1FfqQ284MWyvOU9108HsAZAUAodPJqTlK"
+    },
+    {
+      "number": "05",
+      "title": "Inquietud",
+      "duration": "02:20",
+      "previewAudio": "gdrive://audio/1jlcMs9K2cO4QmawEZ3cYxPzYEgGD6cyu"
+    },
+    {
+      "number": "06",
+      "title": "Me Sobran Ganas",
+      "duration": "02:54",
+      "previewAudio": "gdrive://audio/1ANVxuoE9_RR_9z1bOq1dsTirThK3jRJk"
+    }
+  ],
+  "externalLinks": []
+}

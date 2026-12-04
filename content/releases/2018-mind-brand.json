@@ -1,0 +1,23 @@
+{
+  "id": "mind-brand",
+  "slug": "mind-brand",
+  "title": "Mind Brand",
+  "category": "SINGLE",
+  "status": "RELEASED",
+  "releaseDate": "2018.01.01 release",
+  "era": "2018",
+  "cover": "https://lh3.googleusercontent.com/d/1GHOW4FCoNKC5bhhrpIVp05jxS8Cjjkbc=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/1zBzJ2S1D7Bc_BPF1hEm783GSS_1y4_pH"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "Mind Brand   Yoman (COVER)",
+      "duration": "04:20",
+      "previewAudio": "gdrive://audio/1zBzJ2S1D7Bc_BPF1hEm783GSS_1y4_pH"
+    }
+  ],
+  "externalLinks": []
+}

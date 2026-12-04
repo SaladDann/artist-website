@@ -1,0 +1,23 @@
+{
+  "id": "casual-competittion",
+  "slug": "casual-competittion",
+  "title": "Casual Competittion",
+  "category": "SINGLE",
+  "status": "RELEASED",
+  "releaseDate": "2019.01.01 release",
+  "era": "2019",
+  "cover": "https://lh3.googleusercontent.com/d/1HpK_g5ri7vBjOQs-a6f9o1xzJCjRVewG=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/1q_BaPiEhlV1o8ggXdyZatk0q543vw-XJ"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "Casual Competition   Yomán",
+      "duration": "01:25",
+      "previewAudio": "gdrive://audio/1q_BaPiEhlV1o8ggXdyZatk0q543vw-XJ"
+    }
+  ],
+  "externalLinks": []
+}

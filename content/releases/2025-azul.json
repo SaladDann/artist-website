@@ -1,0 +1,23 @@
+{
+  "id": "azul",
+  "slug": "azul",
+  "title": "Azul",
+  "category": "SINGLE",
+  "status": "RELEASED",
+  "releaseDate": "2025.01.01 release",
+  "era": "2025",
+  "cover": "https://lh3.googleusercontent.com/d/1Trg1CaYMmhw9uqM5vlkD-rRWoy5pw1Hi=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/15VYMm01cBMiOUFwDFvSnj6NesooVdsw5"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "Azul   Yomán",
+      "duration": "01:30",
+      "previewAudio": "gdrive://audio/15VYMm01cBMiOUFwDFvSnj6NesooVdsw5"
+    }
+  ],
+  "externalLinks": []
+}

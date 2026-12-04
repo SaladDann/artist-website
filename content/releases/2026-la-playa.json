@@ -1,0 +1,23 @@
+{
+  "id": "la-playa",
+  "slug": "la-playa",
+  "title": "La Playa",
+  "category": "SINGLE",
+  "status": "RELEASED",
+  "releaseDate": "2026.01.01 release",
+  "era": "2026",
+  "cover": "https://lh3.googleusercontent.com/d/1_IW5DUHyFEHXAYSERIpdJUYjHMyjZmw1=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/11AkILgKtDwYV250lB1HytQlyb5e-Qz6J"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "La Playa",
+      "duration": "03:12",
+      "previewAudio": "gdrive://audio/11AkILgKtDwYV250lB1HytQlyb5e-Qz6J"
+    }
+  ],
+  "externalLinks": []
+}

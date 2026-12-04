@@ -7,6 +7,22 @@ export interface ResolvedAudioResult {
     fromCache: boolean;
 }
 
+function normalizeAudioSourceUrl(rawUrl: string): string {
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+
+    const match = trimmed.match(/^gdrive:\/\/audio\/([a-zA-Z0-9_-]+)$/);
+    if (match?.[1]) {
+        const fileId = match[1];
+        const apiKey = (import.meta.env.PUBLIC_GDRIVE_API_KEY || '').trim();
+        return apiKey
+            ? `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${encodeURIComponent(apiKey)}`
+            : `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+    }
+
+    return trimmed;
+}
+
 function isRemoteHttpUrl(url: string): boolean {
     return /^https?:\/\//i.test(url.trim());
 }
@@ -49,7 +65,7 @@ async function fetchAndCacheBlob(url: string): Promise<Blob> {
 export async function resolvePlayableAudioUrl(
     rawUrl: string
 ): Promise<ResolvedAudioResult> {
-    const cleanUrl = rawUrl.trim();
+    const cleanUrl = normalizeAudioSourceUrl(rawUrl);
     if (!cleanUrl || !isRemoteHttpUrl(cleanUrl)) {
         return { url: cleanUrl, fromCache: true };
     }
@@ -94,10 +110,11 @@ export async function warmAudioCacheInBackground(
     onProgress?: (url: string, fromCache: boolean) => void
 ): Promise<void> {
     for (const url of urls) {
-        if (!url || !isRemoteHttpUrl(url)) continue;
-        const result = await resolvePlayableAudioUrl(url);
+        const cleanUrl = normalizeAudioSourceUrl(url);
+        if (!cleanUrl || !isRemoteHttpUrl(cleanUrl)) continue;
+        const result = await resolvePlayableAudioUrl(cleanUrl);
         if (onProgress) {
-            onProgress(url, result.fromCache);
+            onProgress(cleanUrl, result.fromCache);
         }
     }
 }

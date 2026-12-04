@@ -107,7 +107,7 @@ export class GoogleDriveStorageAdapter implements MediaStoragePort {
                 : 'cover';
 
         const publicUrl = isAudio
-            ? `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media&key=${this.apiKey}`
+            ? `gdrive://audio/${file.id}`
             : `https://lh3.googleusercontent.com/d/${file.id}=s1000`;
 
         return {
@@ -419,7 +419,7 @@ export class GoogleDriveStorageAdapter implements MediaStoragePort {
             );
 
             return {
-                publicUrl: `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${this.apiKey}`,
+                publicUrl: `gdrive://audio/${fileId}`,
                 storageKey: fileId,
                 bytes: validated.buffer.byteLength,
                 mimeType: validated.detectedMime,

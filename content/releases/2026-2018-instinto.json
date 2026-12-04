@@ -1,0 +1,53 @@
+{
+  "id": "2018-instinto",
+  "slug": "2018-instinto",
+  "title": "[2018] Instinto",
+  "category": "ALBUM",
+  "status": "RELEASED",
+  "releaseDate": "2026.01.01 release",
+  "era": "2026",
+  "cover": "https://lh3.googleusercontent.com/d/1sdKLA9dgdYGQ7hJ4EVq1msB635Hz5_RJ=s1000",
+  "player": {
+    "type": "native",
+    "localPreviewAudio": "gdrive://audio/1CCexY3V8F50d4xbNH4GOmbZg59T4Ghyt"
+  },
+  "tracks": [
+    {
+      "number": "01",
+      "title": "Instinto",
+      "duration": "01:58",
+      "previewAudio": "gdrive://audio/1CCexY3V8F50d4xbNH4GOmbZg59T4Ghyt"
+    },
+    {
+      "number": "02",
+      "title": "Paranoia",
+      "duration": "02:10",
+      "previewAudio": "gdrive://audio/1cZXdvDUdRCWgpoFYbVfrTvdYqoLtpCyT"
+    },
+    {
+      "number": "03",
+      "title": "Ciudad Caos",
+      "duration": "03:11",
+      "previewAudio": "gdrive://audio/1eBGgjC3RchphgAthHgVKjgRI9dFh3mDf"
+    },
+    {
+      "number": "04",
+      "title": "Dístopia",
+      "duration": "02:29",
+      "previewAudio": "gdrive://audio/1y0r2oGMOLSwMsD-Ql00e20kiSmFK02_N"
+    },
+    {
+      "number": "05",
+      "title": "Solo Queda",
+      "duration": "01:10",
+      "previewAudio": "gdrive://audio/15NWIOj5aI3x12lqNQsiitnHvtHkaweGG"
+    },
+    {
+      "number": "06",
+      "title": "En mi camino",
+      "duration": "03:04",
+      "previewAudio": "gdrive://audio/1mh7pxsNvB0v3ldcJ9cyAD4-e4MeQRG-_"
+    }
+  ],
+  "externalLinks": []
+}
