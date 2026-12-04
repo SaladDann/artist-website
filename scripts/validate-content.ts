@@ -33,19 +33,25 @@ async function assertAssetReference(
 ) {
     if (!assetPath) return;
 
-    // URLs remotas (Google Drive, S3, CDN) son válidas por esquema
-    if (assetPath.startsWith('https://') || assetPath.startsWith('http://')) {
+    const trimmed = assetPath.trim();
+
+    if (/^gdrive:\/\/audio\/[a-zA-Z0-9_-]+$/.test(trimmed)) {
         return;
     }
 
-    if (!assetPath.startsWith('/')) {
+    // URLs remotas (Google Drive, S3, CDN) son válidas por esquema
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+        return;
+    }
+
+    if (!trimmed.startsWith('/')) {
         throw new Error(`Ruta relativa inválida (debe iniciar con "/"): ${assetPath}`);
     }
 
     // En CI sin multimedia local (.gitignore), no fallar por binarios excluidos
     if (!enforceLocalPresence) return;
 
-    const normalized = assetPath.replace(/^\/+/, '');
+    const normalized = trimmed.replace(/^\/+/, '');
     const fullPath = path.join(publicDir, normalized);
 
     try {
